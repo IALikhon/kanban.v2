@@ -7,7 +7,7 @@ const Task = ({ id, title }) => {
 
   return (
     <div
-      className="bg-white space-y-2 p-2 m-1 rounded-md flex justify-between cursor-grab"
+      className="bg-white text-black space-y-2 p-2 m-1 rounded-md flex justify-between cursor-grab"
       draggable
       onDragStart={() => setDraggedTask(id)}
     >

@@ -43,7 +43,7 @@ const Column = ({ state }) => {
             placeholder="Type your task"
             onChange={(e) => setText(e.target.value)}
             value={text}
-            className="p-2 mr-2 bg-white rounded-lg"
+            className="p-2 mr-2 bg-white text-black rounded-lg"
           />
           <button
             onClick={() => {
