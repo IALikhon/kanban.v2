@@ -4,14 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import z from "zod";
 
-
 const signUpSchema = z.object({
   name: z.string().trim().min(1, { message: "Name too short" }),
   email: z.email({ message: "Email Needed" }).toLowerCase(),
-  password: z
-    .string()
-    .max(16, { message: "Password too big" })
-    .regex(/^[a-z]+$/),
+  password: z.string().max(16, { message: "Password too big" }),
 });
 
 export default function SignUpForm() {
@@ -25,7 +21,7 @@ export default function SignUpForm() {
 
   const router = useRouter();
 
-  const formData = signUpSchema.safeParse(form)
+  const formData = signUpSchema.safeParse(form);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,12 +42,12 @@ export default function SignUpForm() {
       setError(error.message || "Something went wrong");
     } else {
       console.log("Sign Up Succsessful");
-      setForm({
+      (setForm({
         name: "",
         email: "",
         password: "",
-      });
-      router.push("/")
+      }),
+        router.push("/"));
     }
 
     setLoading(false);
@@ -109,7 +105,7 @@ export default function SignUpForm() {
             <input
               id="password"
               type="password"
-              placeholder="*Password*"
+              placeholder="*Password[A-Z/0-9/*-+\/]*"
               value={form.password}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, password: e.target.value }))
@@ -125,7 +121,9 @@ export default function SignUpForm() {
             {loading ? "Loading..." : "Sign Up"}
           </button>
         </form>
-        {error && <p className="text-red-600">{error} must be 8 charecters or more</p>}
+        {error && (
+          <p className="text-red-600">{error} must be 8 charecters or more</p>
+        )}
       </div>
     </div>
   );

@@ -9,7 +9,6 @@ const signInSchema = z.object({
   password: z
     .string()
     .max(16, { message: "Something went wrong" })
-    .regex(/^[a-z]+$/),
 });
 
 export default function SignInForm() {
@@ -35,7 +34,6 @@ export default function SignInForm() {
     const {error} = authClient.signIn.email({
       email,
       password,
-      callbackURL: '/'
     })
 
     if(error){

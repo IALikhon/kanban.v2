@@ -1,12 +1,26 @@
-'use client'
+"use client";
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
-import React from "react";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
+  const router = useRouter();
 
-    const logOut = () => {
-        console.log('object')
+  const {session}= authClient.useSession();
+
+  if(!session) return null;
+
+  const logOut = () => {
+    const { error } = authClient.signOut();
+
+    if (error) {
+      alert(error.message || "Something went wrong");
+      return;
+    } else {
+      router.push("/sign-in");
+      router.refresh();
     }
+  };
   return (
     <nav className="border-b">
       <div className="m-2 flex justify-end">
@@ -26,8 +40,9 @@ export default function Navbar() {
         {/* Log Out */}
 
         <button
-        onClick={logOut}
-        className="p-2 mr-2 bg-red-600 hover:bg-red-500 rounded-md">
+          onClick={logOut}
+          className="p-2 mr-2 bg-red-600 hover:bg-red-500 rounded-md"
+        >
           Log Out
         </button>
       </div>
