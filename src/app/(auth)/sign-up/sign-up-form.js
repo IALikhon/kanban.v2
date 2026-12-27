@@ -7,7 +7,10 @@ import z from "zod";
 const signUpSchema = z.object({
   name: z.string().trim().min(1, { message: "Name too short" }),
   email: z.email({ message: "Email Needed" }).toLowerCase(),
-  password: z.string().max(16, { message: "Password too big" }),
+  password: z
+    .string()
+    .min(8, { message: "Must be 8 charecters" })
+    .max(16, { message: "Password too big" }),
 });
 
 export default function SignUpForm() {
@@ -29,7 +32,7 @@ export default function SignUpForm() {
     setError(false);
     setLoading(true);
 
-    const { name, email, password } = formData.data || "";
+    const { name, email, password } = formData.data ;
 
     const { error } = await authClient.signUp.email({
       name,

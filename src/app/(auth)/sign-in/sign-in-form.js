@@ -8,6 +8,7 @@ const signInSchema = z.object({
   email: z.email().min(1, { message: "email needed" }),
   password: z
     .string()
+    .min(8, {message: 'Must be 8 charecters'})
     .max(16, { message: "Something went wrong" })
 });
 
@@ -17,36 +18,46 @@ export default function SignInForm() {
     password: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
   const router = useRouter();
 
   const signInData = signInSchema.safeParse(form);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setError(false);
+    setError("");
+
+    if (!signInData.success) {
+      setError(signInData.error.issues[0]?.message || "Please check your information.");
+      return;
+    }
+
     setLoading(true);
 
-    const {email, password} = signInData.data || "";
+    try {
+      const { error: signInError } = await authClient.signIn.email({
+        email: signInData.data.email,
+        password: signInData.data.password,
+        callbackURL: "/",
+      });
 
-    const {error} = authClient.signIn.email({
-      email,
-      password,
-    })
+      if (signInError) {
+        setError(signInError.message || "Invalid email or password.");
+        return;
+      }
 
-    if(error){
-      setError(error.message || 'Something went wrong')
-    }else(
       setForm({
         email: "",
         password: "",
-      }),
-      router.push('/')
-    )
-
-    setLoading(false);
+      });
+      router.push("/");
+    } catch {
+      setError("Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div className="flex flex-col justify-center items-center h-screen">
@@ -95,12 +106,17 @@ export default function SignInForm() {
           </div>
           <button
             type="submit"
+            disabled={loading}
             className="bg-blue-700 hover:bg-blue-600 py-2 w-full rounded-md mt-4"
           >
             {loading ? "Loading..." : "Sign In"}
           </button>
         </form>
-        {error && <p className="text-red-600">{error}</p>}
+        {error && (
+          <p role="alert" className="text-red-600">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   );
